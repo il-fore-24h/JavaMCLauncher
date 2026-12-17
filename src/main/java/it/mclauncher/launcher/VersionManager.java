@@ -17,7 +17,8 @@ public final class VersionManager {
     private final ObjectMapper mapper = new ObjectMapper();
     private final DownloadManager downloads;
     public VersionManager() { this(null); }
-    public VersionManager(Config config) { this.http = RelaySupport.configureHttpClient(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL), config).build(); this.downloads = new DownloadManager(config); }
+    public VersionManager(Config config) { this(config, null); }
+    public VersionManager(Config config, DownloadManager.ProgressListener progress) { this.http = RelaySupport.configureHttpClient(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL), config).build(); this.downloads = new DownloadManager(config, progress); }
 
     public List<JsonNode> fetchVersions() throws IOException, InterruptedException {
         var response = http.send(HttpRequest.newBuilder(MANIFEST).GET().build(), HttpResponse.BodyHandlers.ofString());
