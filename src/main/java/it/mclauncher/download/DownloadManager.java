@@ -5,9 +5,13 @@ import java.net.URI;
 import java.net.http.*;
 import java.nio.file.*;
 import java.security.*;
+import it.mclauncher.config.Config;
+import it.mclauncher.util.RelaySupport;
 
 public final class DownloadManager {
-    private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final HttpClient http;
+    public DownloadManager() { this(null); }
+    public DownloadManager(Config config) { this.http = RelaySupport.configureHttpClient(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL), config).build(); }
 
     public Path download(URI source, Path target, String expectedSha1) throws IOException, InterruptedException {
         Files.createDirectories(target.toAbsolutePath().getParent());
