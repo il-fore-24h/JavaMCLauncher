@@ -1,0 +1,30 @@
+name: Linux package
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  package-linux:
+    name: Build Linux application image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build application image
+        run: bash scripts/package-linux.sh
+      - name: Upload application image
+        uses: actions/upload-artifact@v4
+        with:
+          name: MCLauncherJava-linux
+          path: target/jpackage/MCLauncherJava
