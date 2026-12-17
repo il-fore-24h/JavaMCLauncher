@@ -3,6 +3,8 @@ package it.mclauncher.launcher;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import it.mclauncher.download.DownloadManager;
+import it.mclauncher.config.Config;
+import it.mclauncher.util.RelaySupport;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
@@ -11,9 +13,11 @@ import java.util.*;
 
 public final class VersionManager {
     public static final URI MANIFEST = URI.create("https://piston-meta.mojang.com/mc/game/version_manifest_v2.json");
-    private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final HttpClient http;
     private final ObjectMapper mapper = new ObjectMapper();
-    private final DownloadManager downloads = new DownloadManager();
+    private final DownloadManager downloads;
+    public VersionManager() { this(null); }
+    public VersionManager(Config config) { this.http = RelaySupport.configureHttpClient(HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL), config).build(); this.downloads = new DownloadManager(config); }
 
     public List<JsonNode> fetchVersions() throws IOException, InterruptedException {
         var response = http.send(HttpRequest.newBuilder(MANIFEST).GET().build(), HttpResponse.BodyHandlers.ofString());
