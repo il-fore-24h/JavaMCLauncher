@@ -9,4 +9,7 @@ public class Config {
     public boolean closeLauncherOnGameStart = false;
     public String javaPath = "";
     public boolean offlineMode = true;
+    public boolean relayEnabled = false;
+    public String relayHost = "";
+    public int relayPort = 1080;
 }
