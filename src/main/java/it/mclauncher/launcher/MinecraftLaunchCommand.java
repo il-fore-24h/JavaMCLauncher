@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.*;
 import java.util.*;
+import it.mclauncher.config.Config;
+import it.mclauncher.util.RelaySupport;
 
 public final class MinecraftLaunchCommand {
     public record Session(String username, String uuid, String accessToken, String userType) {
@@ -17,6 +19,9 @@ public final class MinecraftLaunchCommand {
     private MinecraftLaunchCommand() {}
 
     public static List<String> build(JsonNode metadata, InstallationProfile profile, Path root, Session session) throws IOException {
+        return build(metadata, profile, root, session, null);
+    }
+    public static List<String> build(JsonNode metadata, InstallationProfile profile, Path root, Session session, Config config) throws IOException {
         String version = metadata.path("id").asText(profile.minecraftVersion); String mainClass = metadata.path("mainClass").asText();
         if (mainClass.isBlank()) throw new IOException("mainClass mancante nei metadata di " + version);
         if (session == null) session = Session.offline("Player");
@@ -30,7 +35,7 @@ public final class MinecraftLaunchCommand {
         Path client = versionDir.resolve(version + ".jar"); libraries.add(client);
         String classpath = libraries.stream().filter(Files::isRegularFile).map(Path::toString).reduce((a,b) -> a + System.getProperty("path.separator") + b).orElse(client.toString());
         String java = profile.javaPath == null || profile.javaPath.isBlank() ? "java" : profile.javaPath;
-        List<String> command = new ArrayList<>(List.of(java, "-Xmx" + profile.memory + "M", "-Djava.library.path=" + natives, "-cp", classpath, mainClass));
+        List<String> command = new ArrayList<>(List.of(java)); command.addAll(RelaySupport.jvmOptions(config)); command.addAll(List.of("-Xmx" + profile.memory + "M", "-Djava.library.path=" + natives, "-cp", classpath, mainClass));
         appendArguments(command, metadata.path("arguments").path("jvm"), root, version, profile, session, natives, classpath);
         appendArguments(command, metadata.path("arguments").path("game"), root, version, profile, session, natives, classpath);
         if (!metadata.has("arguments")) command.addAll(List.of("--username", session.username(), "--uuid", session.uuid(), "--accessToken", session.accessToken(), "--userType", session.userType()));
