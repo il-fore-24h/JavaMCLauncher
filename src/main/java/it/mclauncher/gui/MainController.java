@@ -20,14 +20,14 @@ public final class MainController {
     @FXML private TextField usernameField, memoryField, modSearch;
     private final ConfigManager config;
     private final InstallationManager installations;
-    private final VersionManager versions = new VersionManager();
-    private final ModrinthClient modrinth = new ModrinthClient();
+    private final VersionManager versions;
+    private final ModrinthClient modrinth;
     private final ProfileManager profiles;
     private final ModManager mods;
     private final Map<String, JsonNode> modResults = new LinkedHashMap<>();
 
     public MainController(ConfigManager config, InstallationManager installations) {
-        this.config = config; this.installations = installations;
+        this.config = config; this.installations = installations; this.versions = new VersionManager(config.get()); this.modrinth = new ModrinthClient(config.get());
         this.profiles = new ProfileManager(installations.root());
         this.mods = new ModManager(installations.root(), modrinth);
     }
@@ -59,9 +59,9 @@ public final class MainController {
     }
     @FXML public void showDownloads() { view("DOWNLOADS", "Downloads", "Le operazioni di rete vengono eseguite fuori dal thread JavaFX."); }
     @FXML public void showSettings() {
-        VBox box = panel("Settings", "Preferenze persistenti"); usernameField = new TextField(config.get().username); memoryField = new TextField(String.valueOf(config.get().memory)); Button save = new Button("Salva impostazioni");
-        save.setOnAction(e -> { try { config.get().username = usernameField.getText().isBlank() ? "Player" : usernameField.getText(); config.get().memory = Integer.parseInt(memoryField.getText()); config.save(); profile.setText(config.get().username); ram.setText(config.get().memory + " MB"); status.setText("Impostazioni salvate"); } catch (Exception ex) { status.setText("Valori non validi: " + ex.getMessage()); } });
-        box.getChildren().addAll(new Label("Nome giocatore"), usernameField, new Label("RAM (MB)"), memoryField, save); view(box);
+        VBox box = panel("Settings", "Preferenze persistenti"); usernameField = new TextField(config.get().username); memoryField = new TextField(String.valueOf(config.get().memory)); TextField relayHost = new TextField(config.get().relayHost); TextField relayPort = new TextField(String.valueOf(config.get().relayPort)); CheckBox relayEnabled = new CheckBox("Usa relay SOCKS5"); relayEnabled.setSelected(config.get().relayEnabled); Button save = new Button("Salva impostazioni");
+        save.setOnAction(e -> { try { config.get().username = usernameField.getText().isBlank() ? "Player" : usernameField.getText(); config.get().memory = Integer.parseInt(memoryField.getText()); config.get().relayEnabled = relayEnabled.isSelected(); config.get().relayHost = relayHost.getText().trim(); config.get().relayPort = Integer.parseInt(relayPort.getText()); if (config.get().relayEnabled) it.mclauncher.util.RelaySupport.validate(config.get()); config.save(); profile.setText(config.get().username); ram.setText(config.get().memory + " MB"); status.setText("Impostazioni salvate; riavvia il launcher per applicare il relay ai servizi"); } catch (Exception ex) { status.setText("Valori non validi: " + ex.getMessage()); } });
+        box.getChildren().addAll(new Label("Nome giocatore"), usernameField, new Label("RAM (MB)"), memoryField, relayEnabled, new Label("Host relay SOCKS5"), relayHost, new Label("Porta relay"), relayPort, save); view(box);
     }
     @FXML public void showAbout() { view("ABOUT", "About", "MCLauncher Java 0.1.0", "Java 21 · JavaFX · Maven · API ufficiali Mojang · Modrinth"); }
     @FXML public void play() { String version = versionBox.getValue(); if (version == null) { status.setText("Seleziona una versione installata"); return; } try { config.get().selectedInstallation = version; config.save(); installations.launch(version, config.get()); status.setText("Minecraft avviato"); } catch (IOException e) { status.setText("Avvio non riuscito: " + e.getMessage()); } }
