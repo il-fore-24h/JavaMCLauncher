@@ -88,6 +88,8 @@ jobs:
           cd target/jpackage
           if [[ "${{ matrix.platform }}" == "windows" ]]; then
             7z a "MCLauncherJava-${{ matrix.platform }}.zip" MCLauncherJava
+          elif [[ "${{ matrix.platform }}" == "macos" ]]; then
+            tar -czf "MCLauncherJava-${{ matrix.platform }}.tar.gz" MCLauncherJava.app
           else
             tar -czf "MCLauncherJava-${{ matrix.platform }}.tar.gz" MCLauncherJava
           fi
