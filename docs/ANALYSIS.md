@@ -14,3 +14,5 @@ Questa implementazione Java mantiene la filosofia offline-first e la directory p
 - **Fase 8**: compilazione Maven, test di regressione, manifest eseguibile e packaging Linux con `jpackage` predisposti.
 
 Il launcher è volutamente offline-first: non implementa OAuth Microsoft e non contatta i server Microsoft durante l’avvio. Usa un UUID deterministico derivato dal nome locale e un token locale compatibile con gli argomenti del client. Dopo l’installazione iniziale di client, librerie e asset, il singleplayer e la LAN non richiedono connessione; i server online che richiedono autenticazione non rientrano nell’obiettivo del progetto.
+
+È disponibile anche un relay SOCKS5 esterno opzionale. Quando configurato, il relay viene applicato alle richieste HTTP del launcher, alle API Modrinth e alla JVM di Minecraft tramite `socksProxyHost`, `socksProxyPort` e `socksProxyVersion=5`. Il server relay deve essere gestito separatamente dall’utente; il launcher non memorizza credenziali SOCKS5 e non implementa un server proxy interno.
