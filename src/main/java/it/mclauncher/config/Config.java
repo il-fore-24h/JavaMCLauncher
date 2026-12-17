@@ -8,4 +8,5 @@ public class Config {
     public String selectedInstallation = "default";
     public boolean closeLauncherOnGameStart = false;
     public String javaPath = "";
+    public boolean offlineMode = true;
 }
