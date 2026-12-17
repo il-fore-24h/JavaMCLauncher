@@ -10,6 +10,10 @@ public class Config {
     public String javaPath = "";
     public boolean offlineMode = true;
     public boolean relayEnabled = false;
+    /** SOCKS5 is the legacy direct mode; HTTPS is the WebSocket-over-HTTPS bridge mode. */
+    public String relayMode = "SOCKS5";
     public String relayHost = "";
     public int relayPort = 1080;
+    public String relayUrl = "";
+    public int relayLocalPort = 0;
 }
