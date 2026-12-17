@@ -18,6 +18,7 @@ jpackage \
   --main-jar "$(basename target/mclauncher-java-0.1.0.jar)" \
   --main-class it.mclauncher.Main \
   --dest target/jpackage \
-  --java-options "-Dfile.encoding=UTF-8"
+  --java-options "-Dfile.encoding=UTF-8" \
+  --java-options '--module-path $APPDIR --add-modules javafx.controls,javafx.fxml'
 
 echo "Creato: target/jpackage/MCLauncherJava"
