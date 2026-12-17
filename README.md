@@ -16,6 +16,8 @@ bash scripts/package-linux.sh
 
 La workflow `Cross-platform package` crea automaticamente artifact nativi per Windows, macOS e Linux tramite `jpackage`. È disponibile da GitHub Actions con `Run workflow` e viene avviata anche quando viene pubblicata una GitHub Release. Gli artifact sono archiviati separatamente come `MCLauncherJava-windows`, `MCLauncherJava-macos` e `MCLauncherJava-linux`.
 
+Se l’applicazione Windows si chiude subito, controllare il file `%USERPROFILE%\\MCLauncherJava-error.log`: gli errori JavaFX e di classpath vengono salvati lì anche quando l’application image è stata avviata con doppio clic.
+
 ## Relay esterno SOCKS5
 
 Il launcher supporta il relay SOCKS5 del repository [MCLauncher-Relay](https://github.com/il-fore-24h/MCLauncher-Relay). Il relay può essere eseguito in GitHub Codespaces o su un server separato.
