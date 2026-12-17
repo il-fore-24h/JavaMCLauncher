@@ -6,9 +6,13 @@ import java.io.IOException;
 import java.net.URI;
 import java.net.http.*;
 import java.util.*;
+import it.mclauncher.config.Config;
+import it.mclauncher.util.RelaySupport;
 
 public final class ModrinthClient {
-    private final HttpClient http = HttpClient.newHttpClient(); private final ObjectMapper mapper = new ObjectMapper();
+    private final HttpClient http; private final ObjectMapper mapper = new ObjectMapper();
+    public ModrinthClient() { this(null); }
+    public ModrinthClient(Config config) { this.http = RelaySupport.configureHttpClient(HttpClient.newBuilder(), config).build(); }
     public List<JsonNode> search(String query, String gameVersion, String loader) throws IOException, InterruptedException {
         String facets = "[[\"project_type:mod\"]" + (gameVersion.isBlank() ? "" : ", [\"versions:" + gameVersion + "\"]") + (loader.isBlank() ? "" : ", [\"categories:" + loader + "\"]") + "]";
         String url = "https://api.modrinth.com/v2/search?query=" + java.net.URLEncoder.encode(query, java.nio.charset.StandardCharsets.UTF_8) + "&facets=" + java.net.URLEncoder.encode(facets, java.nio.charset.StandardCharsets.UTF_8);
