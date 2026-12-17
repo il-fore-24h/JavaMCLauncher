@@ -6,9 +6,9 @@ cd "$ROOT"
 
 mvn --batch-mode clean package dependency:copy-dependencies -DincludeScope=runtime -DoutputDirectory=target/lib
 rm -rf target/jpackage target/package-input
-mkdir -p target/package-input/lib
+mkdir -p target/package-input
 cp target/mclauncher-java-0.1.0.jar target/package-input/
-cp target/lib/*.jar target/package-input/lib/
+cp target/lib/*.jar target/package-input/
 
 jpackage \
   --type app-image \
