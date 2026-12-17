@@ -18,5 +18,6 @@ class InstallationManagerTest {
         assertEquals("Minecraft", config.minecraftDirectory);
         assertEquals(4096, config.memory);
         assertFalse(config.closeLauncherOnGameStart);
+        assertTrue(config.offlineMode);
     }
 }
