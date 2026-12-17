@@ -93,13 +93,19 @@ public final class RelaySupport {
                 else return;
                 int port = (in.read() << 8) | in.read();
                 WsTunnel tunnel = new WsTunnel(url);
-                tunnel.connect(host, port);
+                try {
+                    tunnel.connect(host, port);
+                } catch (Exception error) {
+                    out.write(new byte[] {5, 1, 0, 1, 0, 0, 0, 0, 0, 0}); out.flush();
+                    throw new IOException("Relay HTTPS non raggiungibile: " + rootMessage(error), error);
+                }
                 out.write(new byte[] {5, 0, 0, 1, 0, 0, 0, 0, 0, 0}); out.flush();
                 ExecutorService io = Executors.newFixedThreadPool(2);
                 Future<?> upstream = io.submit(() -> { try { byte[] buf = new byte[65536]; int n; while ((n = in.read(buf)) >= 0) tunnel.send(Arrays.copyOf(buf, n)); } catch (Exception ignored) { } finally { tunnel.close(); } });
                 try { while (true) { byte[] data = tunnel.receive(); if (data == null || data.length == 0) break; out.write(data); out.flush(); } } finally { upstream.cancel(true); io.shutdownNow(); tunnel.close(); }
-            } catch (Exception ignored) { }
+            } catch (Exception error) { System.err.println("Relay bridge: " + rootMessage(error)); }
         }
+        private static String rootMessage(Throwable error) { Throwable current = error; while (current.getCause() != null && (current.getMessage() == null || current.getMessage().isBlank())) current = current.getCause(); return current.getMessage() == null ? current.getClass().getSimpleName() : current.getMessage(); }
     }
 
     private static final class WsTunnel implements WebSocket.Listener {
