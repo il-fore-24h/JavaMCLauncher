@@ -24,7 +24,7 @@ public final class InstallationManager {
         var metadata = mapper.readTree(metadataFile.toFile());
         Path gameDirectory = root.resolve("instances").resolve(version); Files.createDirectories(gameDirectory);
         var profile = new InstallationProfile(version, version, version, gameDirectory.toString(), config.memory, config.javaPath, "vanilla");
-        List<String> command = MinecraftLaunchCommand.build(metadata, profile, root, MinecraftLaunchCommand.Session.offline(config.username));
+        List<String> command = MinecraftLaunchCommand.build(metadata, profile, root, MinecraftLaunchCommand.Session.offline(config.username), config);
         return new ProcessBuilder(command).directory(gameDirectory.toFile()).inheritIO().start();
     }
 }
