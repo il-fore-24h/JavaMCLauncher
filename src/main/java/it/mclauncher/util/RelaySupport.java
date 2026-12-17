@@ -44,8 +44,8 @@ public final class RelaySupport {
     public static int localPort(Config config) {
         validate(config);
         if (!"HTTPS".equalsIgnoreCase(config.relayMode)) return config.relayPort;
-        String key = config.relayUrl + ":" + config.relayLocalPort;
-        LocalBridge bridge = BRIDGES.computeIfAbsent(key, ignored -> new LocalBridge(config.relayUrl, config.relayLocalPort));
+        String key = config.relayUrl + ":" + config.relayLocalPort + ":" + config.relayToken;
+        LocalBridge bridge = BRIDGES.computeIfAbsent(key, ignored -> new LocalBridge(config.relayUrl, config.relayLocalPort, config.relayToken));
         bridge.start();
         return bridge.port();
     }
@@ -64,10 +64,11 @@ public final class RelaySupport {
 
     private static final class LocalBridge {
         private final String url;
+        private final String token;
         private final int requestedPort;
         private volatile ServerSocket server;
         private ExecutorService workers;
-        LocalBridge(String url, int requestedPort) { this.url = url; this.requestedPort = requestedPort; }
+        LocalBridge(String url, int requestedPort, String token) { this.url = url; this.requestedPort = requestedPort; this.token = token == null ? "" : token; }
         synchronized void start() {
             if (server != null) return;
             try {
@@ -92,7 +93,7 @@ public final class RelaySupport {
                 else if (atyp == 4) host = InetAddress.getByAddress(in.readNBytes(16)).getHostAddress();
                 else return;
                 int port = (in.read() << 8) | in.read();
-                WsTunnel tunnel = new WsTunnel(url);
+                WsTunnel tunnel = new WsTunnel(url, token);
                 try {
                     tunnel.connect(host, port);
                 } catch (Exception error) {
@@ -110,14 +111,17 @@ public final class RelaySupport {
 
     private static final class WsTunnel implements WebSocket.Listener {
         private final String endpoint;
+        private final String token;
         private final BlockingQueue<byte[]> incoming = new LinkedBlockingQueue<>();
         private final CompletableFuture<String> greeting = new CompletableFuture<>();
         private final AtomicBoolean closed = new AtomicBoolean();
         private volatile WebSocket socket;
-        WsTunnel(String endpoint) { this.endpoint = endpoint; }
+        WsTunnel(String endpoint, String token) { this.endpoint = endpoint; this.token = token == null ? "" : token; }
         void connect(String host, int port) throws Exception {
             URI uri = URI.create(endpoint.replaceFirst("^https://", "wss://").replaceFirst("/$", "") + "/tunnel");
-            socket = HttpClient.newHttpClient().newWebSocketBuilder().connectTimeout(Duration.ofSeconds(15)).buildAsync(uri, this).join();
+            WebSocket.Builder builder = HttpClient.newHttpClient().newWebSocketBuilder().connectTimeout(Duration.ofSeconds(15));
+            if (!token.isBlank()) builder.header("X-Github-Token", token);
+            socket = builder.buildAsync(uri, this).join();
             socket.sendText("CONNECT " + host + " " + port, true).join();
             greeting.get(20, TimeUnit.SECONDS);
         }
