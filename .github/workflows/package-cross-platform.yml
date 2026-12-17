@@ -40,9 +40,9 @@ jobs:
       - name: Prepare jpackage input
         shell: bash
         run: |
-          mkdir -p target/package-input/lib
+          mkdir -p target/package-input
           cp target/mclauncher-java-0.1.0.jar target/package-input/
-          cp target/lib/*.jar target/package-input/lib/
+          cp target/lib/*.jar target/package-input/
 
       - name: Build native application image
         shell: bash
