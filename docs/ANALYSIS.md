@@ -11,6 +11,6 @@ Questa implementazione Java mantiene la filosofia offline-first e la directory p
 - **Fase 5**: manifest ufficiale, client, librerie e asset con download streaming e verifica SHA-1 implementati.
 - **Fase 6**: builder della command line Minecraft, classpath da metadata, regole OS, natives con estrazione sicura e argomenti JVM/game; autenticazione Microsoft non simulata.
 - **Fase 7**: client Modrinth con ricerca e versioni filtrate per Minecraft/loader, download verificato, catalogo mod installate e rimozione sicura implementati.
-- **Fase 8**: compilazione Maven e test di regressione da estendere.
+- **Fase 8**: compilazione Maven, test di regressione, manifest eseguibile e packaging Linux con `jpackage` predisposti.
 
 La fase successiva deve completare la costruzione della classpath di avvio per i diversi tipi di versione, l’estrazione dei natives e il flusso OAuth Microsoft ufficiale. Il launcher non finge autenticazione: senza sessione Microsoft valida l’avvio autenticato non viene considerato completo.
