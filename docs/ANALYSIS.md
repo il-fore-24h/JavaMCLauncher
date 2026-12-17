@@ -13,4 +13,4 @@ Questa implementazione Java mantiene la filosofia offline-first e la directory p
 - **Fase 7**: client Modrinth con ricerca e versioni filtrate per Minecraft/loader, download verificato, catalogo mod installate e rimozione sicura implementati.
 - **Fase 8**: compilazione Maven, test di regressione, manifest eseguibile e packaging Linux con `jpackage` predisposti.
 
-La fase successiva deve completare la costruzione della classpath di avvio per i diversi tipi di versione, l’estrazione dei natives e il flusso OAuth Microsoft ufficiale. Il launcher non finge autenticazione: senza sessione Microsoft valida l’avvio autenticato non viene considerato completo.
+Il launcher è volutamente offline-first: non implementa OAuth Microsoft e non contatta i server Microsoft durante l’avvio. Usa un UUID deterministico derivato dal nome locale e un token locale compatibile con gli argomenti del client. Dopo l’installazione iniziale di client, librerie e asset, il singleplayer e la LAN non richiedono connessione; i server online che richiedono autenticazione non rientrano nell’obiettivo del progetto.
