@@ -7,7 +7,7 @@ Questa implementazione Java mantiene la filosofia offline-first e la directory p
 ## Stato delle fasi
 
 - **Fase 1**: analisi completata.
-- **Fase 2-4**: progetto Maven Java 21, JavaFX/FXML/CSS, configurazione JSON, installazioni e JavaManager implementati.
+- **Fase 2-4**: progetto Maven Java 21, JavaFX/FXML/CSS, configurazione JSON, installazioni, JavaManager e profili multipli persistenti implementati.
 - **Fase 5**: manifest ufficiale, client, librerie e asset con download streaming e verifica SHA-1 implementati.
 - **Fase 6**: avvio locale con `ProcessBuilder` e argomenti JVM predisposti; autenticazione Microsoft non simulata.
 - **Fase 7**: client Modrinth con ricerca pubblica predisposto nella schermata Mods.
