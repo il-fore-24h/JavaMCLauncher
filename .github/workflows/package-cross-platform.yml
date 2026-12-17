@@ -51,7 +51,7 @@ jobs:
           jpackage \
             --type app-image \
             --name MCLauncherJava \
-            --app-version 0.1.0 \
+            --app-version 1.0.0 \
             --input target/package-input \
             --main-jar mclauncher-java-0.1.0.jar \
             --main-class it.mclauncher.Main \
